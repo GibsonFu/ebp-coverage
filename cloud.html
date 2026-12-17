@@ -123,8 +123,10 @@ async function save(data,op='write'){
  const s=await rpc(op,data);$('dlg').close();accept(s,true)
 }
 async function login(){
- modal('EBP 雲端同步登入','<label>電子郵件<input type=email autocomplete=username id=email></label><label>密碼<input type=password autocomplete=current-password id=pw></label><p>限已授權成員。本機資料另行保留。登入後每 10 秒同步一次，關閉頁面後須重新登入。</p><a href="./">回到本機版</a>',async()=>{
- await auth({email:$('email').value.trim(),password:$('pw').value},'password');$('pw').value='';
+ modal('EBP 雲端同步登入','<label>帳號或電子郵件<input type=text autocapitalize=none autocorrect=off autocomplete=username id=email></label><label>密碼<input type=password autocomplete=current-password id=pw></label><p>限已授權成員。本機資料另行保留。登入後每 10 秒同步一次，關閉頁面後須重新登入。</p><a href="./">回到本機版</a>',async()=>{
+ let account=$('email').value.trim().toLowerCase();
+ if(!account||!$('pw').value)throw Error('請填寫帳號與密碼');
+ await auth({email:account.includes('@')?account:account+'@ebp-coverage.invalid',password:$('pw').value},'password');$('pw').value='';
  const s=await rpc();accept(s);$('dlg').close();$('body').replaceChildren();$('dlg').onclose=check;
  $('sync').onclick=check;$('signout').onclick=async()=>{try{await post('/auth/v1/logout?scope=local',{},session.access_token)}finally{location.reload()}};
  setInterval(check,10000);document.addEventListener('visibilitychange',check);window.addEventListener('focus',check)
